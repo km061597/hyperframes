@@ -3,7 +3,6 @@
 # CRLF endings or a UTF-8 BOM, which makes every line differ at the byte level
 # and trips GitHub's "Binary file not shown" diff heuristic.
 * text=auto eol=lf
-
 # Regression-test media under packages/producer/tests — RECURSIVE (`**`) so
 # media in ANY nested fixture dir routes to LFS. The earlier non-recursive
 # patterns (`tests/*/output/...`, `tests/*/src/...`) only matched one level
@@ -15,7 +14,15 @@ packages/producer/tests/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
 packages/producer/tests/**/*.mov filter=lfs diff=lfs merge=lfs -text
 packages/producer/tests/**/*.webm filter=lfs diff=lfs merge=lfs -text
 packages/producer/tests/**/*.png filter=lfs diff=lfs merge=lfs -text
-
+# Skill example media — two showcase clips (hyperframes-showcase-hypecard.mp4,
+# background-tech-data-flow.mp4) were committed raw at ~21MB and ~17MB, nearly
+# half the total pack size. Neither is referenced by any example composition
+# in this skill, but they were pulling their full raw weight into every clone
+# and plugin-marketplace install regardless. LFS-track this class going
+# forward so large media added here doesn't repeat that mistake.
+skills/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+skills/**/*.mov filter=lfs diff=lfs merge=lfs -text
+skills/**/*.webm filter=lfs diff=lfs merge=lfs -text
 # ONNX models must ALWAYS use LFS regardless of location: a 31 MB ppmattingv2
 # model was once committed raw into skills/ then deleted — but a raw commit
 # lives in history forever. No path in the repo legitimately ships a raw .onnx.
@@ -23,7 +30,6 @@ packages/producer/tests/**/*.png filter=lfs diff=lfs merge=lfs -text
 #  ship raw audio so they stay portable when installed via `hyperframes add`.
 #  The wav-in-LFS question is a coordinated policy decision left for later.)
 *.onnx filter=lfs diff=lfs merge=lfs -text
-
 # GitHub Linguist overrides — HTML files are compositions (user content / templates),
 # not the framework source. Hide them from the repo language stats so TypeScript,
 # which is the actual implementation, surfaces as the dominant language.
